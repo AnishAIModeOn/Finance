@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Society Corpus Financial Model</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f3ee; --surface: #ffffff; --surface2: #f0ede6;
+  --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+  --text: #1a1917; --text2: #5a5750; --text3: #9a9590;
+  --green: #2d6a4f; --blue: #1d4e89; --amber: #92400e; --red: #7f1d1d;
+  --accent: #2d6a4f; --radius: 10px; --radius-lg: 14px;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1.25rem 2rem; display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+header h1 { font-family: 'DM Serif Display', serif; font-size: 22px; font-weight: 400; }
+header span { font-size: 13px; color: var(--text3); }
+.container { max-width: 920px; margin: 0 auto; padding: 2rem 1.5rem; }
+.section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: var(--text3); text-transform: uppercase; margin: 2rem 0 0.75rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+.input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; }
+.input-block { display: flex; flex-direction: column; gap: 5px; }
+.input-block label { font-size: 12px; color: var(--text2); font-weight: 500; }
+.input-block input[type=number] { border: 1px solid var(--border2); border-radius: var(--radius); padding: 8px 12px; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--text); background: var(--bg); width: 100%; outline: none; transition: border-color 0.15s; }
+.input-block input[type=number]:focus { border-color: var(--accent); }
+.input-block .hint { font-size: 11px; color: var(--text3); }
+.slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.slider-row label { font-size: 13px; color: var(--text2); width: 210px; flex-shrink: 0; }
+.slider-row input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+.slider-row .pct { font-size: 14px; font-weight: 500; min-width: 44px; text-align: right; }
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.metric { background: var(--surface2); border-radius: var(--radius); padding: 0.9rem 1rem; }
+.metric .ml { font-size: 11px; color: var(--text3); font-weight: 500; margin-bottom: 4px; }
+.metric .mv { font-size: 20px; font-weight: 500; }
+.metric .ms { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.metric.green .mv { color: var(--green); }
+.metric.blue .mv { color: var(--blue); }
+.metric.amber .mv { color: var(--amber); }
+.stacked-bar { display: flex; height: 36px; border-radius: 8px; overflow: hidden; margin: 0.75rem 0 0.5rem; }
+.stacked-bar div { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; transition: width 0.4s ease; overflow: hidden; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; }
+.legend span { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 5px; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.q-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.q-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.85rem 1rem; background: var(--surface); position: relative; }
+.q-card.spend-q { border-color: #1d4e89; background: #f0f5ff; }
+.q-card .qt { font-size: 11px; font-weight: 500; color: var(--text3); margin-bottom: 6px; }
+.q-card .qv { font-size: 17px; font-weight: 500; }
+.q-card .qd { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.q-card .qdev { font-size: 12px; color: var(--blue); margin-top: 5px; font-weight: 500; }
+.q-card .qafter { font-size: 12px; color: var(--red); margin-top: 4px; font-weight: 500; }
+.q-badge { position: absolute; top: 8px; right: 8px; background: #1d4e89; color: #fff; font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 20px; }
+.warn { font-size: 12px; color: var(--red); margin-top: 4px; }
+hr.divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+.project-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.project-row label { font-size: 13px; color: var(--text2); min-width: 170px; }
+.project-row input[type=number] { border: 1px solid var(--border2); border-radius: var(--radius); padding: 7px 12px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); background: var(--bg); width: 180px; outline: none; }
+.project-row input[type=number]:focus { border-color: var(--accent); }
+.verdict-bar { display: flex; align-items: stretch; gap: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); margin: 0.75rem 0; }
+.verdict-bar .vb-label { padding: 1rem 1.25rem; font-size: 20px; font-weight: 500; min-width: 210px; }
+.verdict-bar .vb-detail { padding: 0.9rem 1.25rem; font-size: 13px; color: var(--text2); background: var(--surface2); flex: 1; display: flex; align-items: center; }
+.feasible-bg { background: #d8f3dc; color: var(--green); }
+.caution-bg  { background: #fef3c7; color: var(--amber); }
+.infeasible-bg { background: #fee2e2; color: var(--red); }
+.waterfall-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.waterfall-table th { text-align: left; font-size: 11px; font-weight: 500; color: var(--text3); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.waterfall-table td { padding: 8px 8px; border-bottom: 1px solid var(--border); }
+.waterfall-table tr:last-child td { border-bottom: none; }
+.waterfall-table .total-row td { color: var(--green); background: #f0faf4; font-weight: 500; }
+.chart-wrap { position: relative; width: 100%; height: 240px; margin-top: 1rem; }
+.recovery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 0.5rem; }
+.recovery-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; background: var(--surface); }
+.recovery-card .rq { font-size: 11px; font-weight: 500; color: var(--text3); margin-bottom: 5px; }
+.recovery-card .rv { font-size: 16px; font-weight: 500; }
+.recovery-card .rd { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.depleted { color: var(--red); }
+.recovering { color: var(--amber); }
+.recovered { color: var(--green); }
+.health-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.health-pill { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 1px solid var(--border); background: var(--surface2); }
+.health-pill .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-green { background: #2d6a4f; }
+.dot-amber { background: #d97706; }
+.dot-red   { background: #dc2626; }
+.dot-blue  { background: #1d4e89; }
+.print-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 10px 20px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 1rem; transition: opacity 0.15s; }
+.print-btn:hover { opacity: 0.88; }
+.print-hint { font-size: 12px; color: var(--text3); margin-top: 6px; }
+footer { text-align: center; font-size: 12px; color: var(--text3); padding: 2rem; border-top: 1px solid var(--border); margin-top: 3rem; }
+@media (max-width: 620px) {
+  .q-grid { grid-template-columns: repeat(2, 1fr); }
+  .slider-row label { width: 130px; }
+  header { padding: 1rem; }
+  .container { padding: 1rem; }
+  .verdict-bar { flex-direction: column; }
+  .verdict-bar .vb-label { min-width: unset; }
+}
+@media print {
+  body { background: #fff; }
+  .print-btn, .print-hint { display: none; }
+  .card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Society Corpus Financial Model</h1>
+  <span>Reliaable The Signature — Treasurer's Planning Tool</span>
+</header>
+
+<div class="container">
+
+  <div class="section-label">Society basics</div>
+  <div class="card">
+    <div class="input-grid">
+      <div class="input-block">
+        <label>Current bank balance (₹)</label>
+        <input type="number" id="bankBal" value="500000" step="10000" oninput="recalc()" />
+        <span class="hint">Savings / current account</span>
+      </div>
+      <div class="input-block">
+        <label>Existing FD / corpus (₹)</label>
+        <input type="number" id="fdBal" value="2000000" step="10000" oninput="recalc()" />
+        <span class="hint">All fixed deposits combined</span>
+      </div>
+      <div class="input-block">
+        <label>Total layout area (sq ft)</label>
+        <input type="number" id="sqft" value="50000" step="1000" oninput="recalc()" />
+        <span class="hint">Sum of all flat areas</span>
+      </div>
+      <div class="input-block">
+        <label>Maintenance rate (₹/sq ft/qtr)</label>
+        <input type="number" id="rate" value="4" step="0.5" oninput="recalc()" />
+        <span class="hint">Current quarterly rate</span>
+      </div>
+      <div class="input-block">
+        <label>FD interest rate (% p.a.)</label>
+        <input type="number" id="fdRate" value="6.5" step="0.25" oninput="recalc()" />
+        <span class="hint">Typical society FD rate</span>
+      </div>
+      <div class="input-block">
+        <label>Collection efficiency (%)</label>
+        <input type="number" id="collEff" value="90" step="5" min="50" max="100" oninput="recalc()" />
+        <span class="hint">% of owners who pay on time</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Corpus contribution — % of quarterly collection routed to corpus</div>
+  <div class="card">
+    <div class="slider-row">
+      <label>% of collection → corpus</label>
+      <input type="range" id="corpusPct" min="5" max="60" value="20" step="5" oninput="document.getElementById('cpOut').textContent=this.value+'%';recalc()" />
+      <span class="pct" id="cpOut" style="color:var(--green);">20%</span>
+    </div>
+    <p style="font-size:13px;color:var(--text2);">
+      Remaining <strong id="opsPctLabel">80%</strong> stays for operations.
+      Per sq ft corpus contribution this quarter: <strong id="perSqftCorpus">—</strong> &nbsp;|&nbsp;
+      Effective collection (<span id="collEffLabel">90</span>%): <strong id="effCollection">—</strong>
+    </p>
+  </div>
+
+  <div class="section-label">Corpus allocation splits (must total 100%)</div>
+  <div class="card">
+    <div class="slider-row">
+      <label>Maintenance contingency</label>
+      <input type="range" id="s1" min="0" max="100" value="25" step="5" oninput="clampSplits('s1');recalc()" />
+      <span class="pct" id="s1out" style="color:var(--green);">25%</span>
+    </div>
+    <div class="slider-row">
+      <label>Development spend</label>
+      <input type="range" id="s2" min="0" max="100" value="50" step="5" oninput="clampSplits('s2');recalc()" />
+      <span class="pct" id="s2out" style="color:var(--blue);">50%</span>
+    </div>
+    <div class="slider-row">
+      <label>Corpus contingency (stays in FD)</label>
+      <input type="range" id="s3" min="0" max="100" value="25" step="5" oninput="clampSplits('s3');recalc()" />
+      <span class="pct" id="s3out" style="color:var(--amber);">25%</span>
+    </div>
+    <div id="splitWarn" class="warn" style="display:none;">Splits must total 100%. Adjust sliders.</div>
+  </div>
+
+  <hr class="divider" />
+
+  <div class="section-label">Financial health snapshot</div>
+  <div class="card">
+    <div class="health-row" id="healthRow"></div>
+    <p style="font-size:12px;color:var(--text3);margin-top:10px;">
+      Green = healthy &nbsp;·&nbsp; Amber = watch &nbsp;·&nbsp; Red = needs attention
+    </p>
+  </div>
+
+  <div class="section-label">After quarter 1 — key numbers</div>
+  <div class="metric-grid" id="metricGrid"></div>
+
+  <div class="section-label" style="margin-top:1.5rem;">Corpus breakdown (Q1)</div>
+  <div class="card">
+    <div class="stacked-bar" id="stackedBar"></div>
+    <div class="legend">
+      <span><i style="background:#2d6a4f;"></i>Maintenance contingency</span>
+      <span><i style="background:#1d4e89;"></i>Available for development</span>
+      <span><i style="background:#92400e;"></i>Corpus contingency (FD)</span>
+    </div>
+  </div>
+
+  <div class="section-label">8-quarter corpus projection (baseline — no project spend)</div>
+  <div class="q-grid" id="qGrid"></div>
+
+  <div class="section-label" style="margin-top:1.5rem;">Corpus growth chart (baseline)</div>
+  <div class="card">
+    <div class="legend" style="margin-bottom:8px;">
+      <span><i style="background:#1d4e89;"></i>Total corpus</span>
+      <span><i style="background:#2d6a4f;"></i>Dev capacity</span>
+    </div>
+    <div class="chart-wrap"><canvas id="growthChart" role="img" aria-label="Quarterly corpus growth over 8 quarters">Corpus growth over 8 quarters.</canvas></div>
+  </div>
+
+  <hr class="divider" />
+
+  <div class="section-label">Project planner</div>
+  <div class="card">
+    <div class="project-row">
+      <label>Project cost (₹)</label>
+      <input type="number" id="projCost" value="1000000" step="50000" oninput="recalc()" />
+    </div>
+    <div class="project-row">
+      <label>Spend at end of quarter</label>
+      <input type="number" id="projQ" value="2" min="1" max="8" step="1" oninput="recalc()" />
+      <span style="font-size:13px;color:var(--text2);">(1 – 8)</span>
+    </div>
+    <div id="verdictBar"></div>
+
+    <div class="section-label" style="margin-top:1.25rem;">Balance waterfall — before vs after spend</div>
+    <div id="waterfallTable"></div>
+
+    <div class="section-label" style="margin-top:1.5rem;">Post-spend balance — remaining corpus by quarter</div>
+    <div class="recovery-grid" id="recoveryGrid"></div>
+
+    <div class="section-label" style="margin-top:1.5rem;">Recovery trajectory vs pre-spend benchmark</div>
+    <div class="card" style="margin-top:0;">
+      <div class="legend" style="margin-bottom:8px;">
+        <span><i style="background:#e24b4a;"></i>Corpus after spend</span>
+        <span><i style="background:#2d6a4f;"></i>Corpus restored</span>
+        <span><i style="background:#92400e; border:1px dashed #92400e;"></i>Pre-spend benchmark</span>
+      </div>
+      <div class="chart-wrap"><canvas id="recoveryChart" role="img" aria-label="Post-spend corpus recovery chart">Post-spend recovery over 8 quarters.</canvas></div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <div class="section-label">Print / share</div>
+  <div class="card">
+    <p style="font-size:13px;color:var(--text2);margin-bottom:12px;">
+      Print this page or save as PDF to share with society members. All current values are reflected in the printout.
+    </p>
+    <button class="print-btn" onclick="window.print()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print / Save as PDF
+    </button>
+    <p class="print-hint">In print dialog → Destination → Save as PDF → enable "Background graphics" for best output.</p>
+  </div>
+
+</div>
+
+<footer>Society Corpus Financial Model &nbsp;·&nbsp; For internal planning use only &nbsp;·&nbsp; Numbers are indicative</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let growthChart = null, recoveryChart = null;
+
+function fmt(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+function fmtL(n) {
+  const a = Math.abs(n), s = n < 0 ? '-' : '';
+  if (a >= 10000000) return s + '₹' + (a/10000000).toFixed(2) + ' Cr';
+  if (a >= 100000)   return s + '₹' + (a/100000).toFixed(2) + ' L';
+  return s + '₹' + Math.round(a).toLocaleString('en-IN');
+}
+
+function clampSplits(changed) {
+  const ids = ['s1','s2','s3'];
+  const others = ids.filter(x => x !== changed);
+  const cv = parseInt(document.getElementById(changed).value);
+  const rem = 100 - cv;
+  const o1 = parseInt(document.getElementById(others[0]).value);
+  const o2 = parseInt(document.getElementById(others[1]).value);
+  const tot = o1 + o2;
+  if (tot > 0) {
+    const n1 = Math.round(o1/tot*rem);
+    document.getElementById(others[0]).value = n1;
+    document.getElementById(others[1]).value = rem - n1;
+  } else {
+    document.getElementById(others[0]).value = Math.round(rem/2);
+    document.getElementById(others[1]).value = rem - Math.round(rem/2);
+  }
+  ids.forEach(id => document.getElementById(id+'out').textContent = document.getElementById(id).value + '%');
+}
+
+function buildTimeline(startFD, add, rateQ, n) {
+  const rows = []; let fd = startFD;
+  for (let q = 1; q <= n; q++) {
+    fd = fd + add + fd * rateQ;
+    rows.push({ q, corpus: fd });
+  }
+  return rows;
+}
+
+function calcQsNeeded(startFD, add, rateQ, s2, cost) {
+  let r = startFD;
+  for (let q = 1; q <= 24; q++) { r = r + add + r * rateQ; if (r * s2 >= cost) return q; }
+  return '24+';
+}
+
+function calcRecoveryQs(startCorpus, target, add, rateQ) {
+  let r = startCorpus;
+  for (let q = 1; q <= 24; q++) { r = r + add + r * rateQ; if (r >= target) return q; }
+  return '24+';
+}
+
+function recalc() {
+  const bank      = parseFloat(document.getElementById('bankBal').value)  || 0;
+  const fd        = parseFloat(document.getElementById('fdBal').value)    || 0;
+  const sqft      = parseFloat(document.getElementById('sqft').value)     || 0;
+  const rate      = parseFloat(document.getElementById('rate').value)     || 0;
+  const fdRatePct = parseFloat(document.getElementById('fdRate').value)   || 6.5;
+  const collEff   = (parseFloat(document.getElementById('collEff').value) || 90) / 100;
+  const cpPct     = parseFloat(document.getElementById('corpusPct').value) / 100;
+  const s1        = parseFloat(document.getElementById('s1').value) / 100;
+  const s2        = parseFloat(document.getElementById('s2').value) / 100;
+  const s3        = parseFloat(document.getElementById('s3').value) / 100;
+  const projCost  = parseFloat(document.getElementById('projCost').value) || 0;
+  const projQ     = Math.min(Math.max(parseInt(document.getElementById('projQ').value)||1, 1), 8);
+  const fdRateQ   = fdRatePct / 100 / 4;
+
+  document.getElementById('collEffLabel').textContent  = Math.round(collEff*100);
+  document.getElementById('opsPctLabel').textContent   = Math.round((1-cpPct)*100) + '%';
+  document.getElementById('perSqftCorpus').textContent = '₹' + (rate * cpPct).toFixed(2);
+
+  const grossQ   = sqft * rate;
+  const effQ     = grossQ * collEff;
+  document.getElementById('effCollection').textContent = fmtL(effQ);
+
+  const corpusAdd = effQ * cpPct;
+  const opsQ      = effQ * (1 - cpPct);
+
+  const totalCheck = Math.round((s1+s2+s3)*100);
+  document.getElementById('splitWarn').style.display = (totalCheck !== 100) ? 'block' : 'none';
+
+  const corpusQ1   = fd + corpusAdd;
+  const maintRes   = corpusQ1 * s1;
+  const devCapQ1   = corpusQ1 * s2;
+  const corpusRes  = corpusQ1 * s3;
+  const maintMonths = opsQ > 0 ? (maintRes / (opsQ/3)).toFixed(1) : '—';
+
+  // Health pills
+  const hItems = [
+    { label: 'Collection efficiency: ' + Math.round(collEff*100) + '%', cls: collEff >= 0.9 ? 'dot-green' : collEff >= 0.75 ? 'dot-amber' : 'dot-red' },
+    { label: 'Maintenance cover: ' + maintMonths + ' months', cls: parseFloat(maintMonths) >= 3 ? 'dot-green' : parseFloat(maintMonths) >= 1.5 ? 'dot-amber' : 'dot-red' },
+    { label: 'Corpus / ops ratio: ' + (corpusQ1/(opsQ||1)).toFixed(1) + 'x', cls: corpusQ1/(opsQ||1) >= 4 ? 'dot-green' : corpusQ1/(opsQ||1) >= 2 ? 'dot-amber' : 'dot-red' },
+    { label: 'Dev capacity: ' + Math.round(s2*100) + '% of corpus', cls: 'dot-blue' },
+    { label: 'FD interest adds: ' + fmtL(fd * fdRateQ) + ' / qtr', cls: 'dot-blue' },
+  ];
+  document.getElementById('healthRow').innerHTML = hItems.map(h =>
+    `<div class="health-pill"><span class="dot ${h.cls}"></span>${h.label}</div>`
+  ).join('');
+
+  // Q1 metrics
+  document.getElementById('metricGrid').innerHTML = [
+    { l: 'Gross quarterly collection', v: fmtL(grossQ), s: sqft.toLocaleString('en-IN') + ' sq ft × ₹' + rate, c: '' },
+    { l: 'Effective collection', v: fmtL(effQ), s: Math.round(collEff*100) + '% efficiency applied', c: '' },
+    { l: 'To corpus this quarter', v: fmtL(corpusAdd), s: Math.round(cpPct*100) + '% of effective collection', c: 'green' },
+    { l: 'To operations this quarter', v: fmtL(opsQ), s: Math.round((1-cpPct)*100) + '% stays for ops', c: '' },
+    { l: 'Total corpus after Q1', v: fmtL(corpusQ1), s: 'Existing FD + new contribution', c: '' },
+    { l: 'Development capacity', v: fmtL(devCapQ1), s: Math.round(s2*100) + '% of corpus', c: 'blue' },
+    { l: 'Maintenance contingency', v: fmtL(maintRes), s: maintMonths + ' months ops cover', c: 'green' },
+    { l: 'Corpus contingency (FD)', v: fmtL(corpusRes), s: Math.round(s3*100) + '% stays invested', c: 'amber' },
+  ].map(m => `<div class="metric ${m.c}"><div class="ml">${m.l}</div><div class="mv">${m.v}</div><div class="ms">${m.s}</div></div>`).join('');
+
+  // Stacked bar
+  const tot3 = maintRes + devCapQ1 + corpusRes || 1;
+  const w1 = (maintRes/tot3*100).toFixed(1), w2 = (devCapQ1/tot3*100).toFixed(1), w3 = (corpusRes/tot3*100).toFixed(1);
+  document.getElementById('stackedBar').innerHTML =
+    `<div style="width:${w1}%;background:#2d6a4f;color:#d8f3dc;">${parseFloat(w1)>8?w1+'%':''}</div>` +
+    `<div style="width:${w2}%;background:#1d4e89;color:#dbeafe;">${parseFloat(w2)>8?w2+'%':''}</div>` +
+    `<div style="width:${w3}%;background:#92400e;color:#fef3c7;">${parseFloat(w3)>8?w3+'%':''}</div>`;
+
+  // 8-quarter baseline
+  const baseline = buildTimeline(fd, corpusAdd, fdRateQ, 8);
+  document.getElementById('qGrid').innerHTML = baseline.map(r => {
+    const isSpend = r.q === projQ;
+    const devAmt = r.corpus * s2;
+    const afterSpend = Math.max(0, r.corpus - projCost);
+    return `<div class="q-card${isSpend?' spend-q':''}">
+      ${isSpend ? '<span class="q-badge">Spend</span>' : ''}
+      <div class="qt">Quarter ${r.q}</div>
+      <div class="qv">${fmtL(r.corpus)}</div>
+      <div class="qd">Total corpus</div>
+      <div class="qdev">${fmtL(devAmt)} dev cap</div>
+      ${isSpend ? `<div class="qafter">After spend: ${fmtL(afterSpend)}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  // Growth chart
+  if (growthChart) growthChart.destroy();
+  growthChart = new Chart(document.getElementById('growthChart'), {
+    type: 'bar',
+    data: {
+      labels: baseline.map(r=>'Q'+r.q),
+      datasets: [
+        { label: 'Total corpus', data: baseline.map(r=>Math.round(r.corpus)), backgroundColor: '#1d4e89', borderWidth: 0, borderRadius: 4 },
+        { label: 'Dev capacity',  data: baseline.map(r=>Math.round(r.corpus*s2)), backgroundColor: '#2d6a4f', borderWidth: 0, borderRadius: 4 },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c=>' '+fmtL(c.raw||0) } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#9a9590' } },
+        y: { ticks: { color: '#9a9590', callback: v => v>=10000000?'₹'+(v/10000000).toFixed(1)+'Cr':v>=100000?'₹'+(v/100000).toFixed(0)+'L':'₹'+v.toLocaleString('en-IN') }, grid: { color: 'rgba(0,0,0,0.06)' } }
+      }
+    }
+  });
+
+  // Project feasibility verdict
+  const corpusAtSpendQ = baseline[projQ-1].corpus;
+  const devCapAtQ      = corpusAtSpendQ * s2;
+  const ratio          = projCost / devCapAtQ;
+  let vcls, verdict, vdetail;
+  if (ratio <= 0.8) {
+    vcls='feasible-bg'; verdict='Feasible';
+    vdetail=`Dev capacity at Q${projQ} is ${fmtL(devCapAtQ)}. Project uses ${Math.round(ratio*100)}% — healthy headroom. All three reserves remain intact after spend.`;
+  } else if (ratio <= 1.0) {
+    vcls='caution-bg'; verdict='Feasible with caution';
+    vdetail=`Dev capacity at Q${projQ} is ${fmtL(devCapAtQ)}. Project uses ${Math.round(ratio*100)}% — very tight. Consider deferring one quarter to build buffer.`;
+  } else {
+    const qn = calcQsNeeded(fd, corpusAdd, fdRateQ, s2, projCost);
+    vcls='infeasible-bg'; verdict='Not feasible at Q'+projQ;
+    vdetail=`Dev capacity at Q${projQ} is only ${fmtL(devCapAtQ)}, short by ${fmtL(projCost-devCapAtQ)}. Earliest feasible quarter: Q${qn}.`;
+  }
+  document.getElementById('verdictBar').innerHTML = `
+    <div class="verdict-bar">
+      <div class="vb-label ${vcls}">${verdict}</div>
+      <div class="vb-detail">${vdetail}</div>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px;">
+      <span style="font-size:12px;color:var(--text3);">Corpus at Q${projQ}: <strong style="color:var(--text);">${fmtL(corpusAtSpendQ)}</strong></span>
+      <span style="font-size:12px;color:var(--text3);">Dev capacity: <strong style="color:var(--text);">${fmtL(devCapAtQ)}</strong></span>
+      <span style="font-size:12px;color:var(--text3);">${projCost<=devCapAtQ?'Surplus':'Shortfall'}: <strong style="color:var(--text);">${fmtL(Math.abs(devCapAtQ-projCost))}</strong></span>
+    </div>`;
+
+  // Waterfall table
+  const corpusAfterSpend  = Math.max(0, corpusAtSpendQ - projCost);
+  const recoverQs = calcRecoveryQs(corpusAfterSpend, corpusAtSpendQ, corpusAdd, fdRateQ);
+  document.getElementById('waterfallTable').innerHTML = `
+    <table class="waterfall-table">
+      <thead><tr>
+        <th>Item</th>
+        <th style="text-align:right;">Before spend (Q${projQ})</th>
+        <th style="text-align:right;color:#dc2626;">Project outflow</th>
+        <th style="text-align:right;">Remaining after spend</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td>Total corpus</td>
+          <td style="text-align:right;">${fmtL(corpusAtSpendQ)}</td>
+          <td style="text-align:right;color:#dc2626;">− ${fmtL(projCost)}</td>
+          <td style="text-align:right;font-weight:500;">${fmtL(corpusAfterSpend)}</td>
+        </tr>
+        <tr>
+          <td style="padding-left:18px;color:var(--text3);">↳ Maintenance contingency (${Math.round(s1*100)}%)</td>
+          <td style="text-align:right;">${fmtL(corpusAtSpendQ*s1)}</td>
+          <td style="text-align:right;">—</td>
+          <td style="text-align:right;">${fmtL(corpusAfterSpend*s1)}</td>
+        </tr>
+        <tr>
+          <td style="padding-left:18px;color:var(--text3);">↳ Development capacity (${Math.round(s2*100)}%)</td>
+          <td style="text-align:right;">${fmtL(corpusAtSpendQ*s2)}</td>
+          <td style="text-align:right;">—</td>
+          <td style="text-align:right;">${fmtL(corpusAfterSpend*s2)}</td>
+        </tr>
+        <tr>
+          <td style="padding-left:18px;color:var(--text3);">↳ Corpus contingency (${Math.round(s3*100)}%)</td>
+          <td style="text-align:right;">${fmtL(corpusAtSpendQ*s3)}</td>
+          <td style="text-align:right;">—</td>
+          <td style="text-align:right;">${fmtL(corpusAfterSpend*s3)}</td>
+        </tr>
+        <tr class="total-row">
+          <td colspan="3">Quarters to rebuild corpus back to pre-spend level (${fmtL(corpusAtSpendQ)})</td>
+          <td style="text-align:right;">${recoverQs} qtrs</td>
+        </tr>
+      </tbody>
+    </table>`;
+
+  // Post-spend recovery grid
+  const postTimeline = buildTimeline(corpusAfterSpend, corpusAdd, fdRateQ, 8);
+  let recHtml = `<div class="recovery-card">
+    <div class="rq">Q${projQ} — spend</div>
+    <div class="rv depleted">${fmtL(corpusAfterSpend)}</div>
+    <div class="rd">Immediately after</div>
+  </div>`;
+  postTimeline.forEach(r => {
+    const qLabel = 'Q' + (projQ + r.q);
+    const restored = r.corpus >= corpusAtSpendQ;
+    const cls = restored ? 'recovered' : r.corpus > corpusAfterSpend * 1.15 ? 'recovering' : 'depleted';
+    recHtml += `<div class="recovery-card">
+      <div class="rq">${qLabel}</div>
+      <div class="rv ${cls}">${fmtL(r.corpus)}</div>
+      <div class="rd">${fmtL(r.corpus*s2)} dev cap${restored ? ' ✓' : ''}</div>
+    </div>`;
+  });
+  document.getElementById('recoveryGrid').innerHTML = recHtml;
+
+  // Recovery chart
+  const recLabels = [`Q${projQ}`].concat(postTimeline.map(r=>'Q'+(projQ+r.q)));
+  const recData   = [Math.round(corpusAfterSpend)].concat(postTimeline.map(r=>Math.round(r.corpus)));
+  const benchmark = recLabels.map(() => Math.round(corpusAtSpendQ));
+  const barColors = recData.map((v,i) => i===0 ? '#e24b4a' : v >= corpusAtSpendQ ? '#2d6a4f' : '#378add');
+
+  if (recoveryChart) recoveryChart.destroy();
+  recoveryChart = new Chart(document.getElementById('recoveryChart'), {
+    data: {
+      labels: recLabels,
+      datasets: [
+        { type: 'bar',  label: 'Corpus (post-spend)', data: recData, backgroundColor: barColors, borderWidth: 0, borderRadius: 4 },
+        { type: 'line', label: 'Pre-spend benchmark', data: benchmark, borderColor: '#92400e', borderWidth: 2, borderDash: [6,4], pointRadius: 0, fill: false, tension: 0 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c=>' '+fmtL(c.raw||0) } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#9a9590', maxRotation: 30 } },
+        y: { ticks: { color: '#9a9590', callback: v => v>=10000000?'₹'+(v/10000000).toFixed(1)+'Cr':v>=100000?'₹'+(v/100000).toFixed(0)+'L':'₹'+v.toLocaleString('en-IN') }, grid: { color: 'rgba(0,0,0,0.06)' } }
+      }
+    }
+  });
+}
+
+recalc();
+</script>
+</body>
+</html>
